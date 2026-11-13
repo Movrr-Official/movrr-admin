@@ -14,11 +14,13 @@ async function check(env=process.env,send=fetch){
   try{
    const response=await send(new URL('/api/internal/ride-settlement-watchdog',origin),{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json','x-correlation-id':correlation},body:'{}',signal:AbortSignal.timeout(15000),redirect:'manual'});
    if(response.status===401||response.status===403)throw Error('watchdog_authorization_failed');
+   if(response.status===402)throw Error('watchdog_payment_required');
+   if(!response.ok && response.status!==408 && response.status!==429 && response.status<500)throw Error('watchdog_monitor_rejected');
    if(!response.ok)throw Error('watchdog_monitor_unavailable');
    const data=await response.json();
    if(data.enabled!==true)throw Error('watchdog_monitor_disabled');
    return{enabled:true,monitorObserved:true,attempt,correlationId:correlation};
-  }catch(e){const category=['watchdog_authorization_failed','watchdog_monitor_disabled','watchdog_monitor_unavailable'].includes(e?.message)?e.message:'watchdog_transport_failed';if(attempt===3||category==='watchdog_authorization_failed'||category==='watchdog_monitor_disabled')throw Error(category);}
+  }catch(e){const category=['watchdog_authorization_failed','watchdog_payment_required','watchdog_monitor_rejected','watchdog_monitor_disabled','watchdog_monitor_unavailable'].includes(e?.message)?e.message:'watchdog_transport_failed';if(attempt===3||['watchdog_authorization_failed','watchdog_payment_required','watchdog_monitor_rejected','watchdog_monitor_disabled'].includes(category))throw Error(category);}
  }
 }
 module.exports={check};
