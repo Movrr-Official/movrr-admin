@@ -37,6 +37,10 @@ next-env.d.ts
 # Disposable task diagnostics
 .tmp/
 
+# Original case files stay local. Publish only the redacted operational review.
+/docs/operations/close-reviewed-cancellations-20261214.sql
+/docs/operations/ride-and-push-review-20261214.md
+
 # Reproduced from the pinned MapLibre package during install/build.
 /public/maplibre-gl-worker.mjs
 /public/maplibre-gl-shared.mjs
