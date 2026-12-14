@@ -39,6 +39,8 @@ export const getStatusBadge = (status: string) => {
           Active
         </Badge>
       );
+    case "expired":
+      return <Badge variant="secondary">Expired</Badge>;
     case "completed":
       return (
         <Badge variant="secondary">
@@ -203,7 +205,7 @@ export const getCommunityRidesTableColumns = ({
     id: "actions",
     cell: ({ row }) => {
       const ride = row.original;
-      const canEdit = ride.status !== "completed" && ride.status !== "cancelled";
+      const canEdit = ride.status === "upcoming" || ride.status === "active";
       const canCancel = ride.status === "upcoming" || ride.status === "active";
       return (
         <DropdownMenu>

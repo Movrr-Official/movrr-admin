@@ -3,6 +3,7 @@ import { z } from "zod";
 export const communityRideStatusSchema = z.enum([
   "upcoming",
   "active",
+  "expired",
   "completed",
   "cancelled",
 ]);

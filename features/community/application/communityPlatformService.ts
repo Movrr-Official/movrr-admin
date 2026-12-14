@@ -47,7 +47,7 @@ export async function listCommunityRides(
     if ((data?.length ?? 0) < 500) break;
   }
   return ok(
-    all.map((row) => ({
+    all.filter(row => row.status === "active" || Date.parse(String(row.scheduled_at)) > Date.now()).map((row) => ({
       ...row,
       isOrganizer: row.organizer_user_id === ctx.principal.userId,
       isJoined: (

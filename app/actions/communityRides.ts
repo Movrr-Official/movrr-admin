@@ -234,6 +234,10 @@ export async function createCommunityRide(
     organizerRiderId,
   } = parsed.data;
 
+  if (!(Date.parse(scheduledAt) > Date.now())) {
+    return { success: false, error: "Choose a future start time." };
+  }
+
   try {
     const supabase = createSupabaseAdminClient();
     let resolvedOrganizerUserId: string | null = auth.authUser.id;
@@ -507,6 +511,7 @@ export async function getCommunityRideById(
 const VALID_TRANSITIONS: Record<string, string[]> = {
   upcoming: ["active", "cancelled"],
   active: ["completed", "cancelled"],
+  expired: [],
   completed: [],
   cancelled: [],
 };
@@ -528,7 +533,7 @@ export async function updateCommunityRide(
     const { data: currentRow } = await supabase
       .from("community_ride")
       .select(
-        "status, title, organizer_type, organizer_user_id, organizer_rider_id, organizer_name",
+        "status, scheduled_at, title, organizer_type, organizer_user_id, organizer_rider_id, organizer_name",
       )
       .eq("id", input.id)
       .maybeSingle();
@@ -536,6 +541,14 @@ export async function updateCommunityRide(
     const currentStatus =
       (currentRow?.status as string | undefined) ?? "upcoming";
 
+    if (!currentRow || currentStatus === "expired" ||
+        (currentStatus === "upcoming" && Date.parse(currentRow.scheduled_at) <= Date.now())) {
+      return { success: false, error: "This ride is no longer editable. Refresh the list." };
+    }
+    if (input.scheduledAt !== undefined && Date.parse(input.scheduledAt) !== Date.parse(currentRow.scheduled_at) &&
+        (currentStatus === "active" || !(Date.parse(input.scheduledAt) > Date.now()))) {
+      return { success: false, error: currentStatus === "active" ? "An active ride cannot be rescheduled." : "Choose a future start time." };
+    }
     // Guard: enforce valid status transitions.
     if (input.status !== undefined && input.status !== currentStatus) {
       const allowed = VALID_TRANSITIONS[currentStatus] ?? [];
@@ -593,7 +606,10 @@ export async function updateCommunityRide(
     const { error } = await supabase
       .from("community_ride")
       .update(updates)
-      .eq("id", input.id);
+      .eq("id", input.id)
+      .eq("status", currentStatus)
+      .select("id")
+      .single();
 
     if (error) throw error;
 

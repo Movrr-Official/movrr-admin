@@ -230,7 +230,7 @@ export function CommunityRideFormDrawer({
           id: ride!.id,
           title: values.title,
           description: values.description?.trim() || undefined,
-          scheduledAt,
+          ...(values.scheduledAt === toDatetimeLocal(ride!.scheduledAt) ? {} : { scheduledAt }),
           meetingPointName: values.meetingPointName?.trim() || undefined,
           meetingPointLat: values.meetingPointLat,
           meetingPointLng: values.meetingPointLng,
@@ -309,7 +309,7 @@ export function CommunityRideFormDrawer({
   };
 
   const isTerminal =
-    isEditing && (ride!.status === "completed" || ride!.status === "cancelled");
+    isEditing && (ride!.status !== "upcoming" && ride!.status !== "active");
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -465,7 +465,7 @@ export function CommunityRideFormDrawer({
                       <FormItem>
                         <FormLabel>Date &amp; Time</FormLabel>
                         <FormControl>
-                          <Input type="datetime-local" {...field} value={String(field.value ?? "")} />
+                          <Input type="datetime-local" {...field} readOnly={ride?.status === "active"} value={String(field.value ?? "")} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

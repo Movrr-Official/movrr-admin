@@ -77,7 +77,7 @@ export function CommunityRideDetailsDrawer({
   const canCancel = ride.status === "upcoming" || ride.status === "active";
   const canActivate = ride.status === "upcoming";
   const canComplete = ride.status === "active";
-  const canEdit = ride.status !== "completed" && ride.status !== "cancelled";
+  const canEdit = ride.status === "upcoming" || ride.status === "active";
   const activeParticipants = (ride.participants ?? []).filter(
     (p) => p.status === "joined",
   );

@@ -30,6 +30,7 @@ export function CommunityRidesTable({
       options: [
         { value: "upcoming", label: "Upcoming" },
         { value: "active", label: "Active" },
+        { value: "expired", label: "Expired" },
         { value: "completed", label: "Completed" },
         { value: "cancelled", label: "Cancelled" },
       ],
