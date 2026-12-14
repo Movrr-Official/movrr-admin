@@ -5,6 +5,8 @@ import { CommunityRidesTable } from "@/components/community-rides/CommunityRides
 import { useCommunityRidesData } from "@/hooks/useCommunityRidesData";
 import { StatsCard } from "@/components/stats/StatsCard";
 import { CommunitySafetyQueue } from "@/components/community-rides/CommunitySafetyQueue";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function CommunityRidesOverview() {
   const {
@@ -36,6 +38,7 @@ export default function CommunityRidesOverview() {
   return (
     <div className="min-h-screen page-canvas">
       <div className="space-y-6 md:space-y-8">
+        <Button asChild variant="outline"><Link href="/events"><CalendarClock /> Website events</Link></Button>
         <CommunitySafetyQueue />
         {/* Stats */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">

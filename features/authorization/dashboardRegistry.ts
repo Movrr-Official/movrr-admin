@@ -465,7 +465,7 @@ export const DASHBOARD_CAPABILITY_SURFACES: readonly DashboardCapabilitySurface[
     description: "Manage community rides",
     category: "campaigns",
     navigation: { kind: "root", order: 120, label: "Community Rides", href: "/community-rides", icon: "CalendarClock" },
-    pages: ["/community-rides"],
+    pages: ["/community-rides", "/events"],
     actions: ["communityRides.manage"],
     auditRequired: true,
     dataScope: "global",
