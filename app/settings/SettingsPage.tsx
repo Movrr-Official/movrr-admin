@@ -51,6 +51,7 @@ import {
   generalSettingsSchema,
   impactSettingsSchema,
   integrationsSettingsSchema,
+  mobileReleasesSchema,
   notificationSettingsSchema,
   onboardingSettingsSchema,
   organizationSettingsSchema,
@@ -70,6 +71,7 @@ const SECTION_SCHEMAS = {
   campaigns: campaignSettingsSchema,
   suggestedRoutes: suggestedRoutesSettingsSchema,
   features: featureSettingsSchema,
+  mobileReleases: mobileReleasesSchema,
   notifications: notificationSettingsSchema,
   security: securitySettingsSchema,
   integrations: integrationsSettingsSchema,
@@ -134,6 +136,8 @@ export default function SettingsPage() {
     useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [pendingConfirmation, setPendingConfirmation] = useState<{
+    section: SettingsSectionId;
+    revision: string | null;
     values: Record<string, unknown>;
     currentValues: Record<string, unknown>;
     riskyChanges: string[];
@@ -224,16 +228,26 @@ export default function SettingsPage() {
     nextValues: Record<string, unknown>,
     confirmedRiskyChanges = false,
   ) => {
+    if (confirmedRiskyChanges && pendingConfirmation?.section !== section) {
+      setPendingConfirmation(null);
+      return;
+    }
+    const revision = confirmedRiskyChanges
+      ? pendingConfirmation?.revision ?? null
+      : metadata?.updatedAt ?? null;
     setIsSaving(true);
     try {
       const result = await updateSettingsSection({
         section,
         data: nextValues,
+        revision,
         confirmedRiskyChanges,
       });
 
       if (result.requiresConfirmation && result.riskyChanges?.length) {
         setPendingConfirmation({
+          section,
+          revision,
           values: nextValues,
           currentValues: values,
           riskyChanges: result.riskyChanges,
@@ -532,7 +546,7 @@ export default function SettingsPage() {
             if (!open) setPendingConfirmation(null);
           }}
         >
-          <AlertDialogContent className="max-w-lg">
+          <AlertDialogContent className="max-h-[90dvh] max-w-lg overflow-y-auto [overflow-wrap:anywhere]">
             <AlertDialogHeader>
               <AlertDialogTitle>Confirm high-impact changes</AlertDialogTitle>
               <AlertDialogDescription>

@@ -35,6 +35,7 @@ import {
   generalSettingsSchema,
   impactSettingsSchema,
   integrationsSettingsSchema,
+  mobileReleasesSchema,
   notificationSettingsSchema,
   onboardingModeSchema,
   onboardingSettingsSchema,
@@ -56,6 +57,7 @@ const SETTINGS_KEYS = [
   "campaigns",
   "suggestedRoutes",
   "features",
+  "mobileReleases",
   "notifications",
   "security",
   "integrations",
@@ -81,6 +83,7 @@ const sectionSchemas = {
   campaigns: campaignSettingsSchema,
   suggestedRoutes: suggestedRoutesSettingsSchema,
   features: featureSettingsSchema,
+  mobileReleases: mobileReleasesSchema,
   notifications: notificationSettingsSchema,
   security: securitySettingsSchema,
   integrations: integrationsSettingsSchema,
@@ -147,6 +150,7 @@ const DEFAULT_SETTINGS: AdminSettingsValues = adminSettingsValuesSchema.parse({
     realtimeTrackingEnabled: true,
     emailNotificationsEnabled: true,
   },
+  mobileReleases: mobileReleasesSchema.parse({}),
   notifications: {
     operationsEmailEnabled: true,
     maintenanceNotificationsEnabled: true,
@@ -205,6 +209,9 @@ const RISKY_FIELDS: Partial<
     { path: "maintenanceMode", label: "Maintenance mode" },
     { path: "maintenanceScope", label: "Maintenance scope" },
   ],
+  mobileReleases: Object.keys(DEFAULT_SETTINGS.mobileReleases).map((path) => ({
+    path, label: path,
+  })),
   onboarding: [{ path: "riderOnboardingMode", label: "Rider onboarding mode" }],
   features: [
     { path: "realtimeTrackingEnabled", label: "Realtime tracking" },
@@ -228,6 +235,7 @@ const ENV_MANAGED_FIELDS: Record<SettingsSectionId, string[]> = {
   campaigns: [],
   suggestedRoutes: [],
   features: [],
+  mobileReleases: [],
   notifications: [],
   security: [],
   integrations: [],
@@ -841,6 +849,7 @@ export async function recheckIntegrationStatus() {
 }
 
 export async function updateSettingsSection(input: {
+  revision?: string | null;
   section: SettingsSectionId;
   data: Record<string, unknown>;
   confirmedRiskyChanges?: boolean;
@@ -917,19 +926,29 @@ export async function updateSettingsSection(input: {
 
     const supabaseAdmin = createSupabaseAdminClient();
     const now = new Date().toISOString();
-    const { error } = await supabaseAdmin.from("platform_settings").upsert(
-      {
-        key: section,
-        value: nextSectionValue,
-        updated_at: now,
-        created_at: now,
-      },
-      { onConflict: "key" },
-    );
-
-    if (error) {
-      logger.error("Failed to update settings section", error, { section });
-      return { success: false, error: error.message };
+    const table = supabaseAdmin.from("platform_settings");
+    const row = { key: section, value: nextSectionValue, updated_at: now };
+    if (section === "mobileReleases") {
+      // Both stores share a row. Bind confirmation to the revision the operator
+      // reviewed, including when two operators create the first release.
+      const conflict = "Mobile releases changed. Reload settings and review both stores before saving.";
+      const revision = result.data.metadata[section]?.updatedAt ?? null;
+      if (input.revision !== revision) return { success: false, error: conflict };
+      const write = revision
+        ? table.update(row).eq("key", section).eq("updated_at", revision)
+        : table.insert(row);
+      const { data, error } = await write.select("key").maybeSingle();
+      if (error && error.code !== "23505") throw error;
+      if (!data) return { success: false, error: conflict };
+    } else {
+      const { error } = await table.upsert(
+        { ...row, created_at: now },
+        { onConflict: "key" },
+      );
+      if (error) {
+        logger.error("Failed to update settings section", error, { section });
+        return { success: false, error: error.message };
+      }
     }
 
     const actor = buildAuditActor(auth);

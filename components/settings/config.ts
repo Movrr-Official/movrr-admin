@@ -84,6 +84,12 @@ export const SETTINGS_SECTIONS: SettingsSectionConfig[] = [
     description: "High-impact feature toggles and rollout controls.",
   },
   {
+    id: "mobileReleases",
+    title: "Mobile releases",
+    icon: Globe,
+    description: "Publish only after the build is available to everyone in its store. These optional prompts never block rides.",
+  },
+  {
     id: "notifications",
     title: "Notifications",
     icon: Mail,
@@ -444,6 +450,16 @@ export const SETTINGS_FIELDS: Record<SettingsSectionId, SettingsFieldConfig[]> =
           "Enables the policy-translation capability in shadow mode. LLM translates natural-language planning intent into structured optimizer preferences for admin review.",
       },
     ],
+    mobileReleases: ["android", "ios"].flatMap((os): SettingsFieldConfig[] => {
+      const title = os === "android" ? "Android" : "iOS";
+      return [
+        { name: os + "Build", label: title + " native build number", type: "number", min: 0 },
+        { name: os + "Published", label: "Show " + title + " update", type: "switch",
+          description: "Turn off to withdraw the prompt. No push notification is sent." },
+        { name: os + "En", label: title + " · What’s new (English)", type: "textarea", description: "Public · up to 360 characters" },
+        { name: os + "Nl", label: title + " · Wat is er nieuw (Dutch)", type: "textarea", description: "Public · up to 360 characters" },
+      ];
+    }),
     notifications: [
       {
         name: "operationsEmailEnabled",

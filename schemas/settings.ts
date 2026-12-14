@@ -26,6 +26,7 @@ export const settingsSectionIdSchema = z.enum([
   "campaigns",
   "suggestedRoutes",
   "features",
+  "mobileReleases",
   "notifications",
   "security",
   "integrations",
@@ -172,6 +173,28 @@ export const featureSettingsSchema = z.object({
 
 export const digestFrequencySchema = z.enum(["off", "daily", "weekly"]);
 
+const nativeBuild = z.union([z.number(), z.string().regex(/^\d+$/)]).transform(Number).pipe(z.number().int().min(0));
+
+export const mobileReleasesSchema = z.object({
+  androidPublished: z.boolean().default(false),
+  androidBuild: nativeBuild.pipe(z.number().max(2100000000)).default(0),
+  androidEn: z.string().trim().max(360).default(""),
+  androidNl: z.string().trim().max(360).default(""),
+  iosPublished: z.boolean().default(false),
+  iosBuild: nativeBuild.pipe(z.number().max(Number.MAX_SAFE_INTEGER)).default(0),
+  iosEn: z.string().trim().max(360).default(""),
+  iosNl: z.string().trim().max(360).default(""),
+}).superRefine((value, ctx) => {
+  for (const os of ["android", "ios"] as const) {
+    if (!value[`${os}Published`]) continue;
+    for (const field of ["Build", "En", "Nl"] as const) {
+      const key = `${os}${field}` as const;
+      if (!value[key]) ctx.addIssue({ code: "custom", path: [key],
+        message: "Publishing requires a positive build number and both translations." });
+    }
+  }
+});
+
 export const notificationSettingsSchema = z.object({
   operationsEmailEnabled: z.boolean().default(true),
   maintenanceNotificationsEnabled: z.boolean().default(true),
@@ -252,6 +275,7 @@ export const adminSettingsValuesSchema = z.object({
   campaigns: campaignSettingsSchema,
   suggestedRoutes: suggestedRoutesSettingsSchema,
   features: featureSettingsSchema,
+  mobileReleases: mobileReleasesSchema,
   notifications: notificationSettingsSchema,
   security: securitySettingsSchema,
   integrations: integrationsSettingsSchema,
