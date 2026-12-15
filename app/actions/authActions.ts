@@ -1,13 +1,10 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { canRecoverEmployee, clearRecoveryCookies, recoveryClient } from "@/lib/password-recovery";
 import { redirect } from "next/navigation";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { logger } from "@/lib/logger";
-
-const RECOVERY_COOKIE = "movrr-admin-password-recovery";
-const RECOVERY_COOKIE_PATH = "/auth/reset-password";
 
 const ALLOWED_OTP_TYPES = new Set<string>([
   "recovery",
@@ -42,13 +39,25 @@ export async function confirmOtp({
     redirect("/auth/signin?error=invalid_link");
   }
 
-  const supabase = await createSupabaseServerClient();
+  if (type === "recovery" && !/^[A-Za-z0-9_-]{20,512}$/.test(tokenHash)) {
+    redirect("/auth/forgot-password?error=invalid");
+  }
+  const supabase = type === "recovery" ? await recoveryClient() : await createSupabaseServerClient();
 
-  const { error } = await supabase.auth.verifyOtp({
+  const { data, error } = await supabase.auth.verifyOtp({
     token_hash: tokenHash,
     type: type as EmailOtpType,
   });
 
+  if (type === "recovery") {
+    if (error || !data.session?.user?.id) redirect("/auth/forgot-password?error=expired");
+    if (!(await canRecoverEmployee(supabase, data.session.user.id))) {
+      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+      await clearRecoveryCookies();
+      redirect("/auth/forgot-password?error=staff");
+    }
+    redirect("/auth/reset-password");
+  }
   if (error) {
     logger.error("[confirmOtp] verifyOtp failed", {
       message: error.message,
@@ -59,44 +68,32 @@ export async function confirmOtp({
 
   logger.info("[confirmOtp] OTP verified successfully", { type });
 
-  if (type === "recovery") {
-    // Set the httpOnly recovery cookie so the reset-password page can
-    // confirm this is a legitimate recovery session.
-    const cookieStore = await cookies();
-    cookieStore.set({
-      name: RECOVERY_COOKIE,
-      value: "1",
-      httpOnly: true,
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-      path: RECOVERY_COOKIE_PATH,
-      maxAge: 60 * 15, // 15 minutes
-    });
-    redirect("/auth/reset-password");
-  }
-
   // Guard against open redirects: only allow relative paths on same origin.
   const safePath =
-    next.startsWith("/") && !next.startsWith("//") ? next : "/";
+    next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/";
   redirect(safePath);
 }
 
-/**
- * Clear the password recovery cookie after a successful password update.
- *
- * The cookie is set httpOnly by the server, so it cannot be cleared by
- * client-side JavaScript (document.cookie has no effect on httpOnly cookies).
- * This server action must be called after updateUser() succeeds.
- */
-export async function clearRecoveryCookie(): Promise<void> {
-  const cookieStore = await cookies();
-  cookieStore.set({
-    name: RECOVERY_COOKIE,
-    value: "",
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: RECOVERY_COOKIE_PATH,
-    maxAge: 0,
-  });
+export async function finishRecovery(expectedUser: string, password: string, confirmation: string) {
+  if (typeof password !== "string" || password.length < 8 || password !== confirmation) {
+    return "Enter matching passwords of at least eight characters.";
+  }
+  const client = await recoveryClient();
+  const { data: { user }, error } = await client.auth.getUser();
+  if (error || !user || user.id !== expectedUser) redirect("/auth/forgot-password?error=expired");
+
+  if (!(await canRecoverEmployee(client, user.id))) {
+    await clearRecoveryCookies();
+    redirect("/auth/forgot-password?error=staff");
+  }
+  const result = await client.auth.updateUser({ password });
+  if (result.error) {
+    if (result.error.status === 401) redirect("/auth/forgot-password?error=expired");
+    if (result.error.code === "same_password") return "Choose a password you haven’t used before.";
+    if (result.error.code === "weak_password") return "Choose a stronger password and try again.";
+    return "We couldn’t update your password. Please try again.";
+  }
+  await client.auth.signOut({ scope: "local" }).catch(() => undefined);
+  await clearRecoveryCookies();
+  redirect("/auth/reset-password/complete");
 }

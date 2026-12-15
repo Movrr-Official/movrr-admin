@@ -275,6 +275,7 @@ export function SignInForm({ enforceAdminMfa }: { enforceAdminMfa: boolean }) {
             </p>
           </>
         )}
+        <a href="/auth/forgot-password" className="block text-center text-sm font-medium underline underline-offset-4">Forgot password?</a>
       </form>
     </Form>
   );

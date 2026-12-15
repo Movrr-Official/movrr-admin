@@ -22,7 +22,7 @@ export default function PasswordResetEmail({
       locale={locale}
       contextLabel={accountLabel}
       previewText={`Use this secure link to reset your ${accountLabel} password.`}
-      title={`Reset your password, ${name}`}
+      title={name ? `Reset your password, ${name}` : "Reset your password"}
       intro={`We received a request to reset the password for your ${accountLabel} account.`}
       actionLabel="Reset password"
       actionUrl={resetUrl}
@@ -30,8 +30,8 @@ export default function PasswordResetEmail({
       footerNote={`This is a transactional security email from ${accountLabel}.`}
     >
       <Paragraph>
-        This link expires according to the current security policy. After you
-        reset your password, use the new password the next time you sign in.
+        Open this one-time link in your browser and choose Continue. After saving
+        your new password, return to MOVRR to sign in. The link expires automatically.
       </Paragraph>
       <SupportingText>
         If you did not request this reset, you can safely ignore this email.
@@ -47,7 +47,7 @@ PasswordResetEmail.PreviewProps = {
 
 export function passwordResetText({ name, resetUrl, accountLabel = "MOVRR Admin" }: PasswordResetEmailProps) {
   return [
-    `Reset your ${accountLabel} password, ${name}`,
+    `Reset your ${accountLabel} password${name ? ", " + name : ""}`,
     "",
     `We received a request to reset the password for your ${accountLabel} account.`,
     "",

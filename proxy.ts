@@ -18,6 +18,7 @@ const PUBLIC_PATHS = [
   "/auth/signin",
   "/auth/signup",
   "/auth/reset-password",
+  "/auth/forgot-password",
   "/auth/callback",
   "/auth/confirm",
   "/unauthorized",

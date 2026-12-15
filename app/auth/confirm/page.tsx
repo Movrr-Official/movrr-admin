@@ -66,6 +66,8 @@ const ALLOWED_TYPES = new Set([
  * consume the token on load. The token is only consumed when the user explicitly
  * clicks the "Continue" button, which submits a Server Action.
  */
+export const metadata = { referrer: "no-referrer", robots: { index: false, follow: false } } as const;
+
 export default async function ConfirmPage({
   searchParams,
 }: {
@@ -81,6 +83,7 @@ export default async function ConfirmPage({
   const type = params.type;
   const next = params.next ?? "/";
 
+  if (type === "recovery" && (typeof tokenHash !== "string" || !/^[A-Za-z0-9_-]{20,512}$/.test(tokenHash))) redirect("/auth/forgot-password?error=invalid");
   if (!tokenHash || !type || !ALLOWED_TYPES.has(type)) {
     redirect("/auth/signin?error=invalid_link");
   }

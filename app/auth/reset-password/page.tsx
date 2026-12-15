@@ -1,21 +1,11 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-
+import { canRecoverEmployee, recoveryClient } from "@/lib/password-recovery";
 import { ResetPasswordForm } from "./ResetPasswordForm";
-import { createSupabaseServerClient } from "@/supabase/server";
 
 export default async function ResetPasswordPage() {
-  const cookieStore = await cookies();
-  const recoveryAllowed =
-    cookieStore.get("movrr-admin-password-recovery")?.value === "1";
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!recoveryAllowed || !user) {
-    redirect("/auth/signin");
-  }
-
-  return <ResetPasswordForm />;
+  const client = await recoveryClient();
+  const { data: { user }, error } = await client.auth.getUser();
+  if (error || !user) redirect("/auth/forgot-password?error=expired");
+  if (!(await canRecoverEmployee(client, user.id))) redirect("/auth/forgot-password?error=staff");
+  return <ResetPasswordForm userId={user.id} />;
 }

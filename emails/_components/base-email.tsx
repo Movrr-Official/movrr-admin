@@ -13,7 +13,7 @@ import {
 import type { ReactNode } from "react";
 
 export const MOVRR_ICON_URL =
-  "https://cdn.jsdelivr.net/gh/Movrr-Official/movrr-new-@main/public/logo/icon-no-bg-white.png";
+  "https://movrr.nl/logo/icon-no-bg-white.png";
 
 const FONT =
   "Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";

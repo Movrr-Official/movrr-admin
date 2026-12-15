@@ -31,6 +31,7 @@ export async function GET(request: Request) {
 
   // ── PKCE code exchange ──────────────────────────────────────────────────────
   if (code) {
+    if (next === "/auth/reset-password") return NextResponse.redirect(new URL("/auth/forgot-password?error=expired", url.origin));
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
@@ -46,23 +47,7 @@ export async function GET(request: Request) {
     logger.info("[auth/callback] PKCE code exchanged", { next });
 
     const safePath =
-      next.startsWith("/") && !next.startsWith("//") ? next : "/";
-
-    if (safePath === "/auth/reset-password") {
-      const response = NextResponse.redirect(
-        new URL("/auth/reset-password", url.origin),
-      );
-      response.cookies.set({
-        name: "movrr-admin-password-recovery",
-        value: "1",
-        httpOnly: true,
-        sameSite: "lax",
-        secure: url.protocol === "https:",
-        path: "/auth/reset-password",
-        maxAge: 60 * 15,
-      });
-      return response;
-    }
+      next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/";
 
     return NextResponse.redirect(new URL(safePath, url.origin));
   }
