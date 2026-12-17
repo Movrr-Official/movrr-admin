@@ -107,7 +107,7 @@ const NAV_ICONS: Record<
 };
 
 const BADGE_HREFS = new Set([
-  "/waitlist",
+  "/audience",
   "/users",
   "/riders",
   "/advertisers",
@@ -181,7 +181,7 @@ const Sidebar = ({ currentRole }: { currentRole?: UserRole | null }) => {
   const countBadgeForHref = (href: string): JSX.Element | null => {
     if (!BADGE_HREFS.has(href)) return null;
     const countByHref: Record<string, number | undefined> = {
-      "/waitlist": totalWaitlist,
+      "/audience": totalWaitlist,
       "/users": totalUsers,
       "/riders": totalRiders,
       "/advertisers": totalAdvertisers,

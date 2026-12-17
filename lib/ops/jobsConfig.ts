@@ -43,6 +43,6 @@ export const OPS_JOB_DEFINITIONS: OpsJobDefinition[] = [
     schedule: "0 3 * * *",
     scheduleLabel: "Daily at 03:00 UTC",
     provider: "vercel-cron",
-    description: "Applies data retention policies for waitlist and audit data.",
+    description: "Applies data retention policies for audience and audit data.",
   },
 ];

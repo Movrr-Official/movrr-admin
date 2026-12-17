@@ -1,27 +1,20 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { Bike, List, MapPin, Users } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 
 import { getWaitlistTableColumns } from "./WaitlistTableColumns";
 import { DataTable } from "@/components/table/DataTable";
 import { DataTableSkeleton } from "../skeletons/DataTableSkeleton";
 import { DataTableToolbar } from "@/components/table/DataTableToolbar";
 import { WaitlistEntry } from "@/types/types";
-import { ScheduleManager } from "../export/ScheduleManager";
-import { StatusUpdateDialog } from "../StatusUpdateDialog";
 import { useDataTable } from "@/context/DataTableContext";
-import { useToast } from "@/hooks/useToast";
-import { updateWaitlistStatus } from "@/app/actions/waitlist";
-import { DASHBOARD_COUNTS_QUERY_KEY } from "@/providers/CountProvider";
 
 interface WaitlistTableProps {
   entries: WaitlistEntry[];
   isLoading: boolean;
   toolbar?: boolean;
-  showScheduleManager?: boolean;
   searchBar?: boolean;
   className?: string;
   refetchData?: () => void;
@@ -32,96 +25,41 @@ interface WaitlistTableProps {
 export default function WaitlistTableContent({
   isLoading,
   toolbar = false,
-  showScheduleManager = false,
   searchBar = true,
   className,
   refetchData,
   isRefetching = false,
 }: Omit<WaitlistTableProps, "entries">) {
   const searchParams = useSearchParams();
-  const [isSearching, setIsSearching] = React.useState(false);
   const searchValue = searchParams.get("search") || "";
-  const [statusDialogOpen, setStatusDialogOpen] = useState(false);
-  const [selectedEntry, setSelectedEntry] = useState<WaitlistEntry | null>(
-    null,
-  );
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-
   const {
     data: entries,
     filteredData,
     activeFilterCount,
   } = useDataTable();
 
-  // Handle status update from dropdown menu
-  const handleStatusUpdateClick = (entry: WaitlistEntry) => {
-    setSelectedEntry(entry);
-    setStatusDialogOpen(true);
-  };
-
-  // Handle actual status update confirmation with server action
-  const handleStatusUpdate = async (
-    id: string,
-    newStatus: "pending" | "approved" | "rejected",
-    reason?: string,
-  ) => {
-    try {
-      // Calls server action
-      const result = await updateWaitlistStatus(id, newStatus, reason);
-
-      if (!result.success) {
-        throw new Error(result.error);
-      }
-
-      refetchData?.();
-      await queryClient.invalidateQueries({
-        queryKey: DASHBOARD_COUNTS_QUERY_KEY,
-      });
-
-      toast({
-        title: "Status Updated",
-        description: result.warning ?? `Entry status has been updated to ${newStatus}`,
-        variant: "default",
-      });
-
-      // Close dialog
-      setStatusDialogOpen(false);
-      setSelectedEntry(null);
-    } catch (error) {
-      toast({
-        title: "Update Failed",
-        description:
-          error instanceof Error ? error.message : "Failed to update status",
-        variant: "destructive",
-      });
-
-      console.error("Status update failed:", error);
-    }
-  };
-
-  // Gets columns with stable callbacks
-  const tableColumns = useMemo(() => {
-    return getWaitlistTableColumns({
-      onStatusUpdate: handleStatusUpdateClick,
-    });
-  }, []); // Empty dependencies since handlers are stable
+  const tableColumns = useMemo(() => getWaitlistTableColumns(), []);
+  const contacts = activeFilterCount > 0 ? filteredData : entries;
+  const term = searchValue.trim().toLowerCase();
+  const tableData = useMemo(() => term ? contacts.filter((contact) =>
+    [contact.name, contact.email, contact.city].some((value) => value?.toLowerCase().includes(term)),
+  ) : contacts, [contacts, term]);
 
   // Analytics data for dataSources
   const analyticsData = useMemo(() => {
-    const totalSignups = entries.length;
-    const bikeOwners = entries.filter(
+    const totalSignups = tableData.length;
+    const bikeOwners = tableData.filter(
       (entry) => entry.bike_ownership === "own",
     ).length;
-    const planningBike = entries.filter(
+    const planningBike = tableData.filter(
       (entry) => entry.bike_ownership === "planning",
     ).length;
-    const noBike = entries.filter(
+    const noBike = tableData.filter(
       (entry) => entry.bike_ownership === "interested",
     ).length;
 
     // Top cities
-    const cityCounts = entries.reduce(
+    const cityCounts = tableData.reduce(
       (acc, entry) => {
         if (entry.city) {
           acc[entry.city] = (acc[entry.city] || 0) + 1;
@@ -142,16 +80,16 @@ export default function WaitlistTableContent({
       noBike,
       topCities,
     };
-  }, [entries]);
+  }, [tableData]);
 
   // Data sources for export
   const dataSources = useMemo(
     () => [
       {
         id: "waitlist",
-        name: "Waitlist Entries",
-        description: "Complete pre-launch waitlist database",
-        data: entries,
+        name: "Contacts",
+        description: "Audience contacts matching the current filters",
+        data: tableData,
         icon: Users,
         color: "text-chart-2",
         bgColor: "bg-chart-2/10",
@@ -181,21 +119,21 @@ export default function WaitlistTableContent({
             category: "owns_bike",
             count: analyticsData.bikeOwners,
             percentage: Math.round(
-              (analyticsData.bikeOwners / analyticsData.totalSignups) * 100,
+              (analyticsData.bikeOwners / Math.max(1, analyticsData.totalSignups)) * 100,
             ),
           },
           {
             category: "planning_bike",
             count: analyticsData.planningBike,
             percentage: Math.round(
-              (analyticsData.planningBike / analyticsData.totalSignups) * 100,
+              (analyticsData.planningBike / Math.max(1, analyticsData.totalSignups)) * 100,
             ),
           },
           {
             category: "no_bike",
             count: analyticsData.noBike,
             percentage: Math.round(
-              (analyticsData.noBike / analyticsData.totalSignups) * 100,
+              (analyticsData.noBike / Math.max(1, analyticsData.totalSignups)) * 100,
             ),
           },
         ],
@@ -205,99 +143,25 @@ export default function WaitlistTableContent({
         borderColor: "border-chart-3/30",
       },
     ],
-    [entries, analyticsData],
+    [tableData, analyticsData],
   );
 
-  // Sample scheduled exports
-  const sampleScheduledExports = useMemo(
-    () => [
-      {
-        id: "daily-waitlist",
-        name: "Daily Waitlist Export",
-        description: "Automated daily export of all waitlist entries",
-        dataSourceId: "waitlist",
-        exportOptions: {
-          format: "csv" as const,
-          filename: "daily_waitlist_export",
-          includeHeaders: true,
-        },
-        schedule: {
-          type: "daily" as const,
-          time: "09:00",
-          timezone: "UTC",
-        },
-        isActive: true,
-        createdAt: new Date("2024-01-01"),
-        nextRun: new Date(Date.now() + 24 * 60 * 60 * 1000), // Tomorrow
-        runCount: 15,
-      },
-      {
-        id: "weekly-analytics",
-        name: "Weekly Analytics Report",
-        description: "Comprehensive weekly report with all data sources",
-        dataSourceId: "cities",
-        exportOptions: {
-          format: "xlsx" as const,
-          filename: "weekly_analytics_report",
-          includeHeaders: true,
-        },
-        schedule: {
-          type: "weekly" as const,
-          time: "08:00",
-          dayOfWeek: 1, // Monday
-          timezone: "UTC",
-        },
-        isActive: true,
-        createdAt: new Date("2024-01-01"),
-        nextRun: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // Next Monday
-        runCount: 4,
-      },
-    ],
-    [],
-  );
-
-  // Loading state when search changes and we have entries
-  useEffect(() => {
-    if (searchValue && entries.length > 0) {
-      setIsSearching(true);
-      const timer = setTimeout(() => {
-        setIsSearching(false);
-      }, 300); // Short delay to show loading state
-
-      return () => clearTimeout(timer);
-    } else {
-      setIsSearching(false);
-    }
-  }, [searchValue, entries.length]);
-
-  // Initial loading or search loading
-  const showLoading = isLoading || isSearching;
+  const showLoading = isLoading;
   const rowCount = entries.length > 0 ? entries.length : 5;
-
-  // Data to display in the table (filtered or original)
-  const tableData = activeFilterCount > 0 ? filteredData : entries;
 
   return (
     <>
-      {/* Status Update Dialog */}
-      <StatusUpdateDialog
-        open={statusDialogOpen}
-        onOpenChange={setStatusDialogOpen}
-        entry={selectedEntry}
-        onStatusUpdate={handleStatusUpdate}
-      />
-
       {toolbar && (
         <DataTableToolbar
           search={{
             enabled: true,
-            placeholder: "Search waitlist...",
+            placeholder: "Search contacts...",
           }}
-          primaryFilterKeys={["status", "audience", "city"]}
+          primaryFilterKeys={["registration", "audience", "city"]}
           export={{
             enabled: true,
-            data: entries || [],
-            filename: "waitlist_export",
+            data: tableData,
+            filename: "audience_contacts",
           }}
           batchExport={{
             enabled: true,
@@ -317,8 +181,8 @@ export default function WaitlistTableContent({
 
       {showLoading ? (
         <DataTableSkeleton
-          title="Loading Waitlist"
-          description="Fetching waitlist entries..."
+          title="Loading contacts"
+          description="Fetching contacts..."
           rowCount={rowCount}
           columnCount={5}
           className={className}
@@ -327,39 +191,18 @@ export default function WaitlistTableContent({
         <DataTable
           columns={tableColumns}
           data={tableData}
-          searchFields={["name", "email"]}
+          searchFields={["name", "email", "city"]}
           searchParamKey="search"
           searchBar={searchBar}
-          title="Waitlist Entries"
-          description={`All pre-launch signups ({count} total)`}
-          emptyStateTitle="No Waitlist Entries"
-          emptyStateDescription="No waitlist entries match your search criteria. Try adjusting your filters or search terms."
+          title="Contacts"
+          description={`Audience contacts ({count} total)`}
+          emptyStateTitle="No contacts"
+          emptyStateDescription="No contacts match your search criteria. Try adjusting your filters or search terms."
           emptyStateIcon={List}
           className={className}
         />
       )}
 
-      {showScheduleManager && (
-        <ScheduleManager
-          schedules={sampleScheduledExports}
-          onToggleSchedule={(id, isActive) => {
-            console.log(`Toggle schedule ${id} to ${isActive}`);
-            // In a real app, this would update the schedule in the database
-          }}
-          onDeleteSchedule={(id) => {
-            console.log(`Delete schedule ${id}`);
-            // In a real app, this would delete the schedule from the database
-          }}
-          onEditSchedule={(id) => {
-            console.log(`Edit schedule ${id}`);
-            // In a real app, this would open an edit dialog
-          }}
-          onRunNow={(id) => {
-            console.log(`Run schedule ${id} now`);
-            // In a real app, this would trigger an immediate export
-          }}
-        />
-      )}
     </>
   );
 }

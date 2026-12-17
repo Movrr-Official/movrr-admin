@@ -1,10 +1,8 @@
 import { render } from "@react-email/render";
 import { describe, expect, it } from "vitest";
 import AccountSetupEmail, { accountSetupText } from "@/emails/account-setup";
-import AdminNotificationEmail, { adminNotificationText } from "@/emails/admin-notification";
 import OperationalAlertEmail, { operationalAlertText } from "@/emails/operational-alert";
 import PasswordResetEmail, { passwordResetText } from "@/emails/password-reset";
-import UserConfirmationEmail, { userConfirmationText } from "@/emails/user-confirmation";
 import UserWelcomeEmail, { userWelcomeText } from "@/emails/user-welcome";
 import WorkboardInviteEmail, { workboardInviteText } from "@/emails/workboard-invite";
 import RewardLifecycleEmail, { rewardLifecycleText } from "@/emails/reward-lifecycle";
@@ -29,18 +27,6 @@ const fixtures = [
     element: UserWelcomeEmail({ name: "Ada", role: "admin", dashboardUrl: "https://admin.movrr.nl", id: "invite-1" }),
     text: userWelcomeText({ name: "Ada", role: "admin", dashboardUrl: "https://admin.movrr.nl", id: "invite-1" }),
     url: "https://admin.movrr.nl",
-  },
-  {
-    name: "waitlist confirmation",
-    element: UserConfirmationEmail({ name: "Ada", city: "Rotterdam", bikeOwnership: "own", ctaUrl: "https://movrr.nl" }),
-    text: userConfirmationText({ name: "Ada", city: "Rotterdam", bikeOwnership: "own", ctaUrl: "https://movrr.nl" }),
-    url: "https://movrr.nl",
-  },
-  {
-    name: "waitlist admin notification",
-    element: AdminNotificationEmail({ name: "Ada", email: "ada@example.com", city: "Rotterdam", bikeOwnership: "own", timestamp: "2026-09-07T12:00:00.000Z", adminUrl: "https://admin.movrr.nl/waitlist" }),
-    text: adminNotificationText({ name: "Ada", email: "ada@example.com", city: "Rotterdam", bikeOwnership: "own", timestamp: "2026-09-07T12:00:00.000Z", adminUrl: "https://admin.movrr.nl/waitlist" }),
-    url: "https://admin.movrr.nl/waitlist",
   },
   {
     name: "Workboard invitation",

@@ -712,8 +712,8 @@ export default function DashboardOverview() {
       icon: Download,
     },
     {
-      label: "View pending approvals",
-      href: "/waitlist",
+      label: "View audience",
+      href: "/audience",
       capability: "waitlist.manage",
       icon: CheckSquare,
     },
@@ -774,18 +774,18 @@ export default function DashboardOverview() {
         {canViewOpsQueues ? (
           <Card className="border-border">
             <CardHeader className="pb-3">
-              <CardTitle className="text-xl font-bold">Pending queues</CardTitle>
+              <CardTitle className="text-xl font-bold">Audience and operations</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Link
-                  href="/waitlist"
+                  href="/audience"
                   className="rounded-xl border border-border/60 bg-background/40 p-4 transition hover:bg-muted/40"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
                       <List className="h-4 w-4" />
-                      Waitlist
+                      Audience contacts
                     </div>
                     <ChevronRight className="h-4 w-4 text-muted-foreground" />
                   </div>

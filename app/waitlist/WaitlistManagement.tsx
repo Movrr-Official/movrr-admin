@@ -4,11 +4,10 @@ import {
   Users,
   TrendingUp,
   CheckCircle,
-  Clock,
+  UserRound,
   MapPin,
   Bike,
   Calendar,
-  Filter,
 } from "lucide-react";
 import {
   Card,
@@ -35,8 +34,6 @@ export default function WaitlistManagement() {
 
   const totalSignups = entries?.length ?? 0;
   const conversions = riderConversions(entries ?? []);
-  const pendingCount =
-    entries?.filter((e) => e.status === "pending" && !e.rider_registered_at).length ?? 0;
 
   const citiesCount = new Set(entries?.map((e) => e.city)).size;
   const bikeOwners =
@@ -68,7 +65,7 @@ export default function WaitlistManagement() {
       (new Date().getTime() - oldestSignup.getTime()) / (1000 * 60 * 60 * 24),
     ),
   );
-  const dailyAverage = Math.round(totalSignups / daysSinceLaunch);
+  const dailyAverage = Number((totalSignups / daysSinceLaunch).toFixed(1));
 
   const cityBreakdown = entries?.reduce(
     (acc, entry) => {
@@ -85,6 +82,13 @@ export default function WaitlistManagement() {
     .sort((a, b) => b.count - a.count)
     .slice(0, 5);
 
+  if (error) return (
+    <div role="alert" className="space-y-4 p-6">
+      <p>We couldn’t load your audience.</p>
+      <Button onClick={() => refetch()}>Try again</Button>
+    </div>
+  );
+
   return (
     <div className="min-h-screen page-canvas">
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
@@ -100,10 +104,13 @@ export default function WaitlistManagement() {
       </div>
 
       <div className="space-y-6 md:space-y-8">
-        {/* Row 1 — Operational stats */}
+        <header className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">Audience</h1>
+          <p className="text-sm text-muted-foreground">Riders, brands and partners who signed up for updates. Check current email preferences in Loops before sending.</p>
+        </header>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
           <StatsCard
-            title="Total Signups"
+            title="Total contacts"
             value={totalSignups}
             icon={Users}
             description={`${dailyAverage} signups/day average`}
@@ -122,14 +129,15 @@ export default function WaitlistManagement() {
           <StatsCard
             title="Riders registered"
             value={conversions.registered}
-            description="Verified after joining the waitlist"
+            description="Registered after signing up for updates"
             icon={CheckCircle}
             animationDelay="0.1s"
           />
           <StatsCard
-            title="Pending"
-            value={pendingCount}
-            icon={Clock}
+            title="Prospective riders"
+            value={conversions.total - conversions.registered}
+            description="No matched registration"
+            icon={UserRound}
             animationDelay="0.2s"
           />
           <StatsCard
@@ -176,7 +184,7 @@ export default function WaitlistManagement() {
                 animationDelay="0.5s"
               />
               <StatsCard
-                title="Audience"
+                title="Rider contacts"
                 value={riderCount}
                 icon={Users}
                 badges={[
@@ -192,7 +200,7 @@ export default function WaitlistManagement() {
                 animationDelay="0.55s"
               />
               <StatsCard
-                title="Growth Rate"
+                title="Audience growth"
                 value={`${dailyAverage}/day`}
                 icon={Calendar}
                 description="Average signups"
@@ -231,13 +239,7 @@ export default function WaitlistManagement() {
                     Cities with the most signups
                   </CardDescription>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="hover:bg-primary/10 hover:text-primary transition-colors"
-                >
-                  <Filter className="h-4 w-4" />
-                </Button>
+
               </div>
             </CardHeader>
             <CardContent>
@@ -245,7 +247,7 @@ export default function WaitlistManagement() {
                 {topCities.map(({ display, count }, index) => (
                   <div
                     key={display}
-                    className="flex items-center justify-between group hover:bg-muted/50 p-3 rounded-xl transition-all duration-200 cursor-pointer"
+                    className="flex items-center justify-between group p-3 rounded-xl"
                   >
                     <div className="flex items-center gap-3">
                       <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-none">

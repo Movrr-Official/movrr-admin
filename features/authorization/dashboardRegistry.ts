@@ -207,18 +207,13 @@ export const DASHBOARD_CAPABILITY_SURFACES: readonly DashboardCapabilitySurface[
   },
   {
     capability: "waitlist.manage",
-    description: "Manage waitlist approvals",
+    description: "View audience contacts and rider registrations",
     category: "users",
-    navigation: { kind: "root", order: 30, label: "Waitlist", href: "/waitlist", icon: "List" },
-    pages: ["/waitlist"],
-    commands: ["quick.waitlist"],
-    actions: ["waitlist.approve", "waitlist.reject"],
+    navigation: { kind: "root", order: 30, label: "Audience", href: "/audience", icon: "List" },
+    pages: ["/audience", "/waitlist"],
+    commands: ["quick.audience"],
+    actions: [],
     auditRequired: true,
-    approval: {
-      initiateCapability: "waitlist.manage",
-      approveCapability: "waitlist.manage",
-      sodStrict: false,
-    },
     dataScope: "global",
   },
   {

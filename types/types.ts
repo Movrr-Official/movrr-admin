@@ -52,11 +52,7 @@ export interface WaitlistEntry {
   name: string;
   email: string;
   city: string;
-  status: "pending" | "approved" | "rejected";
-  status_reason?: string | null;
-  converted_to_user?: boolean;
   rider_registered_at?: string | null;
-  display_status?: "pending" | "approved" | "rejected" | "registered";
   registration?: "registered" | "waiting" | "excluded";
   bike_ownership: "own" | "interested" | "planning" | null;
   audience: "rider" | "brand" | "partner" | null;

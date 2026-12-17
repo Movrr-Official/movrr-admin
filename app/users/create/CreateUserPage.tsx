@@ -78,7 +78,7 @@ const roleDescriptions: Record<string, string> = {
   fraud_analyst: "Fraud review and ride verification",
   trust_safety_analyst: "Incident handling and safety investigations",
   support_agent: "Customer support read access and incident intake",
-  support_lead: "Support leadership including waitlist escalations",
+  support_lead: "Support leadership including audience enquiries",
   finance_operator: "Billing operations and audited exports",
   compliance_analyst: "Compliance and programme oversight (read-heavy)",
   programme_operations_manager: "Government programme visibility",

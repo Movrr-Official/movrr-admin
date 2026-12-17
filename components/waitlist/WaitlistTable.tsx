@@ -11,7 +11,6 @@ interface WaitlistTableProps {
   entries: WaitlistEntry[];
   isLoading: boolean;
   toolbar?: boolean;
-  showScheduleManager?: boolean;
   searchBar?: boolean;
   className?: string;
   refetchData?: () => void;
@@ -22,7 +21,6 @@ export function WaitlistTable({
   entries,
   isLoading,
   toolbar = false,
-  showScheduleManager = false,
   searchBar = true,
   className,
   refetchData,
@@ -73,7 +71,7 @@ export function WaitlistTable({
         key: "source",
         options: [
           { value: "movrr_website", label: "Website" },
-          { value: "movrr_waitlist", label: "Waitlist" },
+          { value: "movrr_waitlist", label: "Original waitlist" },
         ],
       },
       {
@@ -94,24 +92,12 @@ export function WaitlistTable({
       {
         id: "registration",
         key: "registration",
-        label: "Rider registration",
+        label: "Rider status",
         type: "multi-select",
-        options: [
-          { value: "registered", label: "Registered" },
-          { value: "waiting", label: "Not registered" },
-        ],
-      },
-      {
-        id: "status",
-        label: "Status",
-        type: "multi-select",
-        key: "display_status",
         primary: true,
         options: [
-          { value: "registered", label: "Registered" },
-          { value: "pending", label: "Pending" },
-          { value: "approved", label: "Approved" },
-          { value: "rejected", label: "Rejected" },
+          { value: "registered", label: "Registered rider" },
+          { value: "waiting", label: "Prospective rider" },
         ],
       },
     ],
@@ -128,7 +114,6 @@ export function WaitlistTable({
       <WaitlistTableContent
         isLoading={isLoading}
         toolbar={toolbar}
-        showScheduleManager={showScheduleManager}
         searchBar={searchBar}
         className={className}
         refetchData={refetchData}

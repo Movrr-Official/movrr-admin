@@ -42,7 +42,7 @@ export const SETTINGS_SECTIONS: SettingsSectionConfig[] = [
     id: "onboarding",
     title: "Onboarding",
     icon: Sparkles,
-    description: "Rider signup, waitlist, and account setup policy.",
+    description: "Rider signup and account setup policy.",
   },
   {
     id: "rewards",
@@ -130,7 +130,7 @@ export const SETTINGS_SECTIONS: SettingsSectionConfig[] = [
 ];
 
 export const SETTINGS_OPTIONS = {
-  riderOnboardingMode: ["open", "waitlist_only", "closed"],
+  riderOnboardingMode: ["open", "closed"],
   maintenanceScope: [
     "global",
     "rewards_only",
@@ -198,11 +198,6 @@ export const SETTINGS_FIELDS: Record<SettingsSectionId, SettingsFieldConfig[]> =
       },
       { name: "requireCity", label: "Require City", type: "switch" },
       { name: "requireCountry", label: "Require Country", type: "switch" },
-      {
-        name: "autoApproveWaitlist",
-        label: "Auto-Approve Waitlist",
-        type: "switch",
-      },
       {
         name: "setupEmailEnabled",
         label: "Setup Email Enabled",
@@ -472,11 +467,6 @@ export const SETTINGS_FIELDS: Record<SettingsSectionId, SettingsFieldConfig[]> =
         type: "switch",
       },
       {
-        name: "waitlistNotificationsEnabled",
-        label: "Waitlist Notifications",
-        type: "switch",
-      },
-      {
         name: "onboardingSetupNotificationsEnabled",
         label: "Onboarding Setup Notifications",
         type: "switch",
@@ -577,7 +567,7 @@ export const SETTINGS_FIELDS: Record<SettingsSectionId, SettingsFieldConfig[]> =
       },
       {
         name: "waitlistRetentionDays",
-        label: "Waitlist Retention (Days)",
+        label: "Unconverted contact retention (days)",
         type: "number",
         min: 1,
       },

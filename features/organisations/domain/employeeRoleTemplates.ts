@@ -441,11 +441,11 @@ export const EMPLOYEE_ROLE_TEMPLATES: Record<
   support_lead: {
     id: "support_lead",
     label: "Support Lead",
-    description: "Support leadership including waitlist and escalations.",
+    description: "Support leadership including audience enquiries and escalations.",
     department: "Support",
     bundleKey: EMPLOYEE_BUNDLE_KEYS.support_lead,
     dataScope: "global",
-    responsibilities: ["Waitlist", "Escalations", "Agent oversight"],
+    responsibilities: ["Audience", "Escalations", "Agent oversight"],
   },
   finance_operator: {
     id: "finance_operator",

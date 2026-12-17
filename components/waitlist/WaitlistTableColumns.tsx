@@ -2,8 +2,6 @@ import {
   MoreHorizontal,
   Bike,
   CheckCircle,
-  Clock,
-  AlertCircle,
 } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
 
@@ -14,7 +12,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-  DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { WaitlistEntry } from "@/types/types";
 
@@ -70,7 +67,7 @@ const getSourceBadge = (source: string | null) => {
     case "movrr_waitlist":
       return (
         <Badge variant="secondary" className="font-medium text-xs">
-          Waitlist
+          Original waitlist
         </Badge>
       );
     default:
@@ -96,13 +93,7 @@ const getChannelBadge = (channel: string | null) => {
   );
 };
 
-interface WaitlistTableColumnsProps {
-  onStatusUpdate?: (entry: WaitlistEntry) => void;
-}
-
-export const getWaitlistTableColumns = ({
-  onStatusUpdate,
-}: WaitlistTableColumnsProps = {}): ColumnDef<WaitlistEntry>[] => [
+export const getWaitlistTableColumns = (): ColumnDef<WaitlistEntry>[] => [
   {
     accessorKey: "name",
     header: "Name",
@@ -154,9 +145,10 @@ export const getWaitlistTableColumns = ({
     cell: ({ row }) => getChannelBadge(row.getValue("acquisition_channel")),
   },
   {
-    accessorKey: "status",
-    header: "Status",
+    accessorKey: "registration",
+    header: "Rider status",
     cell: ({ row }) => {
+      if (row.original.registration === "excluded") return <span aria-label="Not applicable">—</span>;
       const registered = row.original.rider_registered_at;
       if (registered) return (
         <div className="space-y-1">
@@ -166,32 +158,7 @@ export const getWaitlistTableColumns = ({
           </time>
         </div>
       );
-      const status = row.getValue("status") as string;
-      switch (status) {
-        case "approved":
-          return (
-            <Badge variant="success">
-              <CheckCircle className="h-3 w-3 mr-1" />
-              Approved
-            </Badge>
-          );
-        case "pending":
-          return (
-            <Badge variant="warning">
-              <Clock className="h-3 w-3 mr-1" />
-              Pending
-            </Badge>
-          );
-        case "rejected":
-          return (
-            <Badge variant="destructive">
-              <AlertCircle className="h-3 w-3 mr-1" />
-              Rejected
-            </Badge>
-          );
-        default:
-          return <Badge variant="secondary">{status}</Badge>;
-      }
+      return <Badge variant="secondary">Prospective rider</Badge>;
     },
   },
   {
@@ -229,10 +196,6 @@ export const getWaitlistTableColumns = ({
             align="end"
             className="border-border border-border/30"
           >
-            <DropdownMenuItem disabled={!!entry.rider_registered_at} onClick={() => onStatusUpdate?.(entry)}>
-              Update Status
-            </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-border/30" />
             <DropdownMenuItem
               onClick={() => {
                 navigator.clipboard.writeText(entry.email);

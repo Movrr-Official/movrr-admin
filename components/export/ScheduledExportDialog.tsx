@@ -273,7 +273,7 @@ export function ScheduledExportDialog({
                         id="schedule-name"
                         value={scheduleName}
                         onChange={(e) => setScheduleName(e.target.value)}
-                        placeholder="Daily Waitlist Export"
+                        placeholder="Daily audience export"
                         className="rounded-xl border-border/50 bg-background/60 font-medium"
                       />
                     </div>
