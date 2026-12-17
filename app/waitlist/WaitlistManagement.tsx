@@ -21,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { WaitlistTable } from "@/components/waitlist/WaitlistTable";
 import { useWaitlistData } from "@/hooks/useWaitlistData";
+import { riderConversions } from "@/lib/waitlistConversion";
 import { StatsCard } from "@/components/stats/StatsCard";
 
 export default function WaitlistManagement() {
@@ -33,12 +34,9 @@ export default function WaitlistManagement() {
   } = useWaitlistData();
 
   const totalSignups = entries?.length ?? 0;
-  const approvedCount =
-    entries?.filter((e) => e.status === "approved").length ?? 0;
+  const conversions = riderConversions(entries ?? []);
   const pendingCount =
-    entries?.filter((e) => e.status === "pending").length ?? 0;
-  const approvalRate =
-    totalSignups > 0 ? Math.round((approvedCount / totalSignups) * 100) : 0;
+    entries?.filter((e) => e.status === "pending" && !e.rider_registered_at).length ?? 0;
 
   const citiesCount = new Set(entries?.map((e) => e.city)).size;
   const bikeOwners =
@@ -50,7 +48,7 @@ export default function WaitlistManagement() {
   const bikeOwnersPercent =
     totalSignups > 0 ? Math.round((bikeOwners / totalSignups) * 100) : 0;
 
-  const riderCount = entries?.filter((e) => e.audience === "rider").length ?? 0;
+  const riderCount = conversions.total;
   const brandCount = entries?.filter((e) => e.audience === "brand").length ?? 0;
   const partnerCount =
     entries?.filter((e) => e.audience === "partner").length ?? 0;
@@ -122,8 +120,9 @@ export default function WaitlistManagement() {
             animationDelay="0s"
           />
           <StatsCard
-            title="Approved"
-            value={approvedCount}
+            title="Riders registered"
+            value={conversions.registered}
+            description="Verified after joining the waitlist"
             icon={CheckCircle}
             animationDelay="0.1s"
           />
@@ -134,8 +133,9 @@ export default function WaitlistManagement() {
             animationDelay="0.2s"
           />
           <StatsCard
-            title="Approval Rate"
-            value={`${approvalRate}%`}
+            title="Rider conversion"
+            value={`${conversions.rate}%`}
+            description={`${conversions.registered} of ${conversions.total} rider signups`}
             icon={TrendingUp}
             animationDelay="0.3s"
           />

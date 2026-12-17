@@ -1,5 +1,6 @@
 "use server";
 
+import { registrationState } from "@/lib/waitlistConversion";
 import { revalidatePath } from "next/cache";
 import { requireCapability } from "@/lib/admin";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
@@ -20,7 +21,8 @@ export async function getWaitlistData(
     let query = supabase
       .from("waitlist")
       .select("*")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: false })
+      .order("id");
 
     // Apply search filter if searchValue exists
     if (searchValue) {
@@ -29,14 +31,20 @@ export async function getWaitlistData(
       );
     }
 
-    const { data: waitlistEntries, error } = await query;
-
-    if (error) {
-      console.error("Error fetching waitlist:", error);
-      throw new Error("Failed to fetch waitlist data");
+    const entries: WaitlistEntry[] = [];
+    const size = 500;
+    for (let start = 0; ; start += size) {
+      const { data, error } = await query.range(start, start + size - 1);
+      if (error) throw new Error("Failed to fetch waitlist data");
+      for (const entry of data) {
+        entries.push({
+          ...entry,
+          registration: registrationState(entry),
+          display_status: entry.rider_registered_at ? "registered" : entry.status,
+        });
+      }
+      if (data.length < size) return entries;
     }
-
-    return waitlistEntries || [];
   } catch (error) {
     console.error("Error in getWaitlistData:", error);
     throw new Error("Failed to fetch waitlist data");
@@ -77,6 +85,9 @@ async function updateWaitlistStatusInternal(
       throw new Error(fetchError?.message || "Waitlist entry not found");
     }
 
+    if (waitlist.rider_registered_at) {
+      throw new Error("This rider already registered. Refresh the waitlist.");
+    }
     let updatedWaitlist = waitlist;
 
     let warning: string | undefined;
@@ -102,6 +113,7 @@ async function updateWaitlistStatusInternal(
           updated_at: new Date().toISOString(),
         })
         .eq("id", id)
+        .is("rider_registered_at", null)
         .select()
         .single();
 

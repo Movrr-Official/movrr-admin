@@ -92,12 +92,23 @@ export function WaitlistTable({
         ],
       },
       {
+        id: "registration",
+        key: "registration",
+        label: "Rider registration",
+        type: "multi-select",
+        options: [
+          { value: "registered", label: "Registered" },
+          { value: "waiting", label: "Not registered" },
+        ],
+      },
+      {
         id: "status",
         label: "Status",
         type: "multi-select",
-        key: "status",
+        key: "display_status",
         primary: true,
         options: [
+          { value: "registered", label: "Registered" },
           { value: "pending", label: "Pending" },
           { value: "approved", label: "Approved" },
           { value: "rejected", label: "Rejected" },

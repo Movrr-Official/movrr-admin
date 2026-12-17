@@ -157,6 +157,15 @@ export const getWaitlistTableColumns = ({
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => {
+      const registered = row.original.rider_registered_at;
+      if (registered) return (
+        <div className="space-y-1">
+          <Badge variant="success"><CheckCircle className="mr-1 size-3" />Registered</Badge>
+          <time className="block text-xs text-muted-foreground" dateTime={registered}>
+            {new Date(registered).toLocaleDateString("en-GB", { dateStyle: "medium", timeZone: "Europe/Amsterdam" })}
+          </time>
+        </div>
+      );
       const status = row.getValue("status") as string;
       switch (status) {
         case "approved":
@@ -220,7 +229,7 @@ export const getWaitlistTableColumns = ({
             align="end"
             className="border-border border-border/30"
           >
-            <DropdownMenuItem onClick={() => onStatusUpdate?.(entry)}>
+            <DropdownMenuItem disabled={!!entry.rider_registered_at} onClick={() => onStatusUpdate?.(entry)}>
               Update Status
             </DropdownMenuItem>
             <DropdownMenuSeparator className="bg-border/30" />
