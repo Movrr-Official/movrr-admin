@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuCheckboxItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -118,23 +118,19 @@ function InlineMultiSelectFilter({
         {filter.options?.map((option) => {
           const isSelected = selected.includes(option.value);
           return (
-            <DropdownMenuItem
+            <DropdownMenuCheckboxItem
               key={option.value}
+              checked={isSelected}
               onSelect={(event) => event.preventDefault()}
-              className="flex items-center gap-2"
+              onCheckedChange={(checked) => {
+                const next = checked
+                  ? [...selected, option.value]
+                  : selected.filter((value) => value !== option.value);
+                updateFilter(filter.key, next);
+              }}
             >
-              <Checkbox
-                checked={isSelected}
-                onCheckedChange={() => {
-                  const next = isSelected
-                    ? selected.filter((value) => value !== option.value)
-                    : [...selected, option.value];
-                  updateFilter(filter.key, next);
-                }}
-                aria-label={option.label}
-              />
-              <span className="flex-1">{option.label}</span>
-            </DropdownMenuItem>
+              {option.label}
+            </DropdownMenuCheckboxItem>
           );
         })}
       </DropdownMenuContent>
