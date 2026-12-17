@@ -1,3 +1,4 @@
+import { render } from "@react-email/render";
 import { beforeEach, expect, it, vi } from "vitest";
 import { getCapabilitiesForRole } from "@/lib/authPermissions";
 import {
@@ -107,8 +108,49 @@ it("routes replies only to the stored email, without internal notes", async () =
       replyTo: "hello@movrr.nl",
       to: "rider@example.org",
       subject: "Je feedback over MOVRR",
-      text: "Bedankt!",
+      text: expect.stringContaining("Bedankt!"),
+      react: expect.anything(),
     },
     { idempotencyKey: "feedback/" + id },
   );
+  const email = mocks.send.mock.calls[0][0];
+  const html = await render(email.react);
+  expect(html).toContain("Bedankt!");
+  expect(html).toContain("Je feedback over MOVRR");
+  expect(html).toContain("https://movrr.nl/logo/icon-no-bg-white.png");
+  expect(html + email.text).not.toContain("private");
+});
+
+it.each([
+  { sent_at: new Date().toISOString() },
+  { provider_id: "accepted" },
+  { created_at: "invalid" },
+  { created_at: "2020-01-01T00:00:00Z" },
+  { actor: "different-reviewer" },
+  { body: "different reply" },
+])("blocks unsafe duplicate sends for %o", async (changes) => {
+  mocks.guard.mockResolvedValue({ authUser: { id } });
+  mocks.db.mockReturnValue({
+    from: vi.fn().mockReturnThis(),
+    select: vi.fn().mockReturnThis(),
+    eq: vi.fn().mockReturnThis(),
+    insert: vi.fn().mockResolvedValue({ error: { code: "23505" } }),
+    single: vi
+      .fn()
+      .mockResolvedValueOnce({
+        data: { email: "rider@example.org", locale: "en", status: "new" },
+      })
+      .mockResolvedValueOnce({
+        data: {
+          actor: id,
+          body: "Hello",
+          created_at: new Date().toISOString(),
+          ...changes,
+        },
+      }),
+  });
+  await expect(replyToFeedback(id, "Hello")).rejects.toThrow(
+    "Check delivery history",
+  );
+  expect(mocks.send).not.toHaveBeenCalled();
 });

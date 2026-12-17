@@ -3,6 +3,7 @@ import { requireCapability } from "@/lib/admin";
 import { getCapabilitiesForRole } from "@/lib/authPermissions";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { RESEND_API_KEY, SYSTEM_EMAIL } from "@/lib/env";
+import { feedbackReplyContent } from "@/emails/feedback-reply";
 import { Resend } from "resend";
 import { z } from "zod";
 import {
@@ -159,6 +160,8 @@ export async function replyToFeedback(id: string, body: string) {
     if (
       !prior ||
       prior.sent_at ||
+      prior.provider_id ||
+      !Number.isFinite(Date.parse(prior.created_at)) ||
       prior.actor !== auth.authUser.id ||
       prior.body !== message ||
       Date.now() - Date.parse(prior.created_at) > 23 * 3600000
@@ -172,15 +175,14 @@ export async function replyToFeedback(id: string, body: string) {
       from: `MOVRR <${SYSTEM_EMAIL}>`,
       replyTo: "hello@movrr.nl",
       to: ticket.email,
-      subject:
-        ticket.locale === "nl"
-          ? "Je feedback over MOVRR"
-          : "Your feedback on MOVRR",
-      text: message,
+      ...feedbackReplyContent({
+        locale: ticket.locale === "nl" ? "nl" : "en",
+        message,
+      }),
     },
     { idempotencyKey: "feedback/" + id },
   );
-  if (sendError || !data) throw Error("Check delivery history");
+  if (sendError || !data?.id) throw Error("Check delivery history");
   const result = await db
     .from("feedback_replies")
     .update({ sent_at: new Date().toISOString(), provider_id: data.id })
