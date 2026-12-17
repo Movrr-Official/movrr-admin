@@ -29,6 +29,7 @@ export function isPlatformBearerApiPath(pathname: string): boolean {
   // These exact Platform paths enforce bearer identity and capabilities in their
   // handlers. Partner commands additionally authorize the actual target in SQL.
   return (
+    pathname === "/api/v1/riders/me/challenges" ||
     pathname === "/api/v1/riders/me/feedback" ||
     pathname === "/api/v1/wallet/statement" ||
     pathname === "/api/v1/government/me" ||

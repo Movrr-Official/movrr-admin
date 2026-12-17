@@ -1,5 +1,7 @@
 "use client";
 
+import { ChallengeManager } from "./ChallengeManager";
+import { Economics } from "./Economics";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -262,6 +264,8 @@ function RewardsOverviewContent() {
         </div>
 
       <ActiveFulfilmentsCrossLink />
+      <Economics />
+      <ChallengeManager />
 
         {/* Main Content Row - Tables + Insights */}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 md:gap-6">
