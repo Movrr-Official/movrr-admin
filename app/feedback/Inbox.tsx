@@ -117,7 +117,7 @@ export default function Inbox() {
       <div>
         <h1 className="text-3xl font-semibold tracking-tight">Feedback</h1>
         <p className="mt-1 text-muted-foreground">
-          What riders are telling us on the website.
+          Feedback from the MOVRR app and website.
         </p>
       </div>
       {list && <Trends trends={list.trends} />}
@@ -214,6 +214,7 @@ export default function Inbox() {
                   <div className="flex items-center gap-3 text-xs text-muted-foreground">
                     <strong className="text-foreground">
                       {topics[r.category]}
+                      {r.origin && r.origin !== "website" ? " · App" : ""}
                     </strong>
                     {date(r.created_at)}{" "}
                     {r.rating && (
@@ -355,8 +356,49 @@ function Review({
                 {detail.ticket.message}
               </p>
               <p className="break-all text-sm font-medium">
-                {detail.ticket.email || "Anonymous · No reply requested"}
+                {detail.ticket.email ||
+                  (detail.mobile
+                    ? "No reply requested"
+                    : "Anonymous · No reply requested")}
               </p>
+              {detail.mobile && (
+                <>
+                  <p className="text-sm">
+                    MOVRR app ·{" "}
+                    {detail.ticket.origin === "ride_summary"
+                      ? "Ride Summary"
+                      : "Account"}
+                  </p>
+                  {detail.mobile.diagnostics && (
+                    <p className="text-sm text-muted-foreground">
+                      {detail.mobile.diagnostics.platform}{" "}
+                      {detail.mobile.diagnostics.os} · MOVRR{" "}
+                      {detail.mobile.diagnostics.version} (
+                      {detail.mobile.diagnostics.build})
+                    </p>
+                  )}
+                  {detail.mobile.screenshot && (
+                    <details>
+                      <summary className="cursor-pointer">
+                        View rider screenshot
+                      </summary>
+                      {/* Private inline image. Keep out of the public image optimizer. */}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        className="mt-3 max-w-full rounded-xl"
+                        src={
+                          "data:image/jpeg;base64," + detail.mobile.screenshot
+                        }
+                        alt="Screenshot shared by the rider"
+                      />
+                    </details>
+                  )}
+                  <p className="text-xs text-muted-foreground">
+                    Marking genuine feedback as planned or resolved awards
+                    Feedback Hero once. No points are issued.
+                  </p>
+                </>
+              )}
             </Card>
             {detail.ticket.email && detail.ticket.status !== "spam" && (
               <Card className="gap-3 p-6">

@@ -33,7 +33,7 @@ export async function listFeedback(input: unknown) {
   let request = db
     .from("website_feedback")
     .select(
-      "id,created_at,status,category,priority,assignee,message,rating,locale",
+      "id,origin,created_at,status,category,priority,assignee,message,rating,locale",
       { count: "exact" },
     );
   if (q.search) {
@@ -76,6 +76,15 @@ export async function feedbackDetails(id: string) {
     .eq("id", z.uuid().parse(id))
     .single();
   if (error || !data) throw Error("Feedback unavailable");
+  const mobile =
+    data.origin && data.origin !== "website"
+      ? await db
+          .from("mobile_feedback")
+          .select("diagnostics,screenshot")
+          .eq("feedback_id", id)
+          .single()
+      : null;
+  if (mobile?.error) throw Error("Feedback details unavailable");
   const [matches, log, reply] = await Promise.all([
     db
       .from("website_feedback")
@@ -101,6 +110,17 @@ export async function feedbackDetails(id: string) {
     throw Error("History unavailable");
   return {
     ticket: data as Ticket,
+    mobile: mobile?.data as
+      | {
+          diagnostics: {
+            platform: string;
+            os: string;
+            version: string;
+            build: string;
+          } | null;
+          screenshot: string | null;
+        }
+      | undefined,
     matches: matches.data as { id: string; created_at: string }[],
     log: log.data as Activity[],
     reply: reply.data as Reply | null,

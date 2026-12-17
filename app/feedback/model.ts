@@ -40,6 +40,7 @@ export const update = z
       v.id !== v.duplicate,
   );
 export type Ticket = {
+  origin: "account" | "ride_summary" | "website";
   id: string;
   created_at: string;
   rating: number | null;

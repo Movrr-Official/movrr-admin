@@ -197,7 +197,7 @@ export const DASHBOARD_CAPABILITY_SURFACES: readonly DashboardCapabilitySurface[
   },
   {
     capability: "feedback.manage",
-    description: "Review and respond to website feedback",
+    description: "Review and respond to app and website feedback",
     category: "users",
     navigation: { kind: "root", order: 31, label: "Feedback", href: "/feedback", icon: "MessageSquare" },
     pages: ["/feedback"],
