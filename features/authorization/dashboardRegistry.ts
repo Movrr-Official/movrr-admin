@@ -196,6 +196,16 @@ export const DASHBOARD_CAPABILITY_SURFACES: readonly DashboardCapabilitySurface[
     dataScope: "global",
   },
   {
+    capability: "feedback.manage",
+    description: "Review and respond to website feedback",
+    category: "users",
+    navigation: { kind: "root", order: 31, label: "Feedback", href: "/feedback", icon: "MessageSquare" },
+    pages: ["/feedback"],
+    actions: ["feedback.triage", "feedback.reply"],
+    auditRequired: true,
+    dataScope: "global",
+  },
+  {
     capability: "waitlist.manage",
     description: "Manage waitlist approvals",
     category: "users",

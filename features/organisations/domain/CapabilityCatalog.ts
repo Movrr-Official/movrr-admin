@@ -45,6 +45,7 @@ export const EMPLOYEE_CAPABILITIES = [
   "users.manage",
   "users.role.assign",
   "users.role.approve",
+  "feedback.manage",
   "waitlist.manage",
   "riders.read",
   "riders.manage",

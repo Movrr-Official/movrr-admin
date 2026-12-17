@@ -63,6 +63,15 @@ const generated=guard+'\n'+bootstrap.trim().replace(/;?$/,';')+'\n'+provision+`\
 DROP FUNCTION public.mark_employee_profile_pending();
 `+invitation+'\n'+community.trim().replace(/;?$/,';')+'\n'+notification;
 const file=path.join(__dirname,'070_employee_rbac_authority.sql'),source=fs.readFileSync(file,'utf8').replace(/\r/g,'');
-const output=source.replace(/(-- BEGIN GENERATED EMPLOYEE CAPABILITIES\n)[\s\S]*?(-- END GENERATED EMPLOYEE CAPABILITIES)/,'$1'+capability+'$2')
+// Keep 070 immutable when rolling out new grants to existing installations.
+const grantsFile=path.join(__dirname,'109_website_feedback.sql');
+const grantsSource=fs.readFileSync(grantsFile,'utf8').replace(/\r/g,'');
+const markers=/(-- BEGIN GENERATED EMPLOYEE CAPABILITIES\n)[\s\S]*?(-- END GENERATED EMPLOYEE CAPABILITIES)/;
+if(!markers.test(grantsSource))throw Error('Missing employee capability block');
+const updated=grantsSource.replace(markers,(_,a,b)=>a+capability+b);
+if(process.argv.includes('--check')){
+  if(updated!==grantsSource)throw Error('Regenerate canonical employee grants');
+}else if(updated!==grantsSource)fs.writeFileSync(grantsFile,updated);
+const output=source
  .replace(/(-- BEGIN GENERATED PROVISIONING AND BOOTSTRAP\n)[\s\S]*?(-- END GENERATED PROVISIONING AND BOOTSTRAP)/,(_,a,b)=>a+generated+b);
-if(process.argv.includes('--check')){if(source!==output)throw Error('Regenerate canonical employee migration');console.log('Canonical employee migration source matches');}else fs.writeFileSync(file,output);
+if(process.argv.includes('--check')){if(source!==output)throw Error('Regenerate canonical employee migration');console.log('Canonical employee migration source matches');}else if(source!==output)fs.writeFileSync(file,output);

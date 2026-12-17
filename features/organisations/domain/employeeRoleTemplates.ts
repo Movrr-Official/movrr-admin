@@ -191,6 +191,7 @@ export const EMPLOYEE_BUNDLE_CAPABILITIES: Record<
       "users.read",
       "users.manage",
       "users.role.assign",
+      "feedback.manage",
       "waitlist.manage",
       "riders.read",
       "riders.manage",
@@ -274,6 +275,7 @@ export const EMPLOYEE_BUNDLE_CAPABILITIES: Record<
   ]),
 
   [EMPLOYEE_BUNDLE_KEYS.support_lead]: uniqueCaps(SUPPORT_BASE, [
+    "feedback.manage",
     "waitlist.manage",
     "incidents.manage",
     "riders.manage",
