@@ -22,6 +22,7 @@ import { WaitlistTable } from "@/components/waitlist/WaitlistTable";
 import { useWaitlistData } from "@/hooks/useWaitlistData";
 import { riderConversions } from "@/lib/waitlistConversion";
 import { StatsCard } from "@/components/stats/StatsCard";
+import { SignupAlertStatus } from "@/components/waitlist/SignupAlertStatus";
 
 export default function WaitlistManagement() {
   const {
@@ -108,6 +109,7 @@ export default function WaitlistManagement() {
           <h1 className="text-2xl font-semibold tracking-tight">Audience</h1>
           <p className="text-sm text-muted-foreground">Riders, brands and partners who signed up for updates. Check current email preferences in Loops before sending.</p>
         </header>
+        <SignupAlertStatus />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
           <StatsCard
             title="Total contacts"

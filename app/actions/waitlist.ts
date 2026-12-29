@@ -2,8 +2,25 @@
 
 import { registrationState } from "@/lib/waitlistConversion";
 import { requireCapability } from "@/lib/admin";
+import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { createSupabaseServerClient } from "@/supabase/server";
 import { WaitlistEntry } from "@/types/types";
+
+type AlertHealth = {
+  kind: "city" | "account";
+  pending: number;
+  overdue: number;
+  delivered: number;
+  review: number;
+  latest_issue: string | null;
+};
+
+export async function getSignupAlertHealth(): Promise<AlertHealth[]> {
+  await requireCapability("waitlist.manage", { mutation: true });
+  const { data, error } = await createSupabaseAdminClient().rpc("signup_alert_health");
+  if (error || !Array.isArray(data)) throw new Error("Signup alert status unavailable");
+  return data;
+}
 
 export async function getWaitlistData(
   searchValue?: string,
